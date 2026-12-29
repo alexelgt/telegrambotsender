@@ -14,19 +14,15 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-from typing import Optional, Tuple
-
 import json
+
 import requests
 
 
 class TelegramBotSender:
     """Class to send messages to Telegram as a bot"""
 
-    def __init__(
-        self,
-        bot_token: str
-    ) -> None:
+    def __init__(self, bot_token: str) -> None:
         """Initialize and instance of the class
 
         Args:
@@ -37,11 +33,12 @@ class TelegramBotSender:
     def send_text_message(
         self,
         chat_id: int,
-        msg_text: Optional[str],
-        msg_entities: Optional[Tuple[dict]] = None,
-        timeout: int = 10
-    ) -> Optional[dict]:
-        """""Send a text message to a Telegram chat
+        msg_text: str | None,
+        msg_entities: tuple[dict] | None = None,
+        timeout: int = 10,
+    ) -> dict | None:
+        (
+            """""Send a text message to a Telegram chat
 
         Args:
             chat_id (int): unique identifier for the target chat
@@ -51,7 +48,9 @@ class TelegramBotSender:
 
         Returns:
             Optional[dict]: result of the message sent
-        """""
+        """
+            ""
+        )
         if msg_entities is not None:
             msg_entities = json.dumps(msg_entities)
 
@@ -63,9 +62,9 @@ class TelegramBotSender:
                         "chat_id": chat_id,
                         "text": msg_text,
                         "disable_web_page_preview": True,
-                        "entities": msg_entities
+                        "entities": msg_entities,
                     },
-                    timeout=timeout
+                    timeout=timeout,
                 ).json()
 
                 return message_sent["result"]
@@ -76,11 +75,11 @@ class TelegramBotSender:
     def send_media_group_message(
         self,
         chat_id: int,
-        msg_text: Optional[str],
-        media_info: Tuple[dict],
-        msg_entities: Optional[Tuple[dict]] = None,
-        timeout: int = 10
-    ) -> Optional[dict]:
+        msg_text: str | None,
+        media_info: tuple[dict],
+        msg_entities: tuple[dict] | None = None,
+        timeout: int = 10,
+    ) -> dict | None:
         """Send a media group message to a Telegram chat
 
         Args:
@@ -100,11 +99,8 @@ class TelegramBotSender:
 
                 message_sent = requests.post(
                     url=f"https://api.telegram.org/bot{self.bot_token}/sendMediaGroup",
-                    data={
-                        "chat_id": chat_id,
-                        "media": json.dumps(media_info)
-                    },
-                    timeout=timeout
+                    data={"chat_id": chat_id, "media": json.dumps(media_info)},
+                    timeout=timeout,
                 ).json()
 
                 return message_sent["result"]
